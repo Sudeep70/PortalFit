@@ -1,1 +1,63 @@
-# PortalFit v1\n\nPrivate-by-design student document tools. Images and PDFs are processed entirely in your browser; no files are uploaded.\n\n## Run locally\nRequires Node.js 20+.\n\n```sh\nnpm ci\nnpm run dev\n```\n\nBuild with `npm run build`; preview with `npm run preview`; unit tests with `npm test`; browser download tests with `npx playwright install chromium` followed by `npm run test:e2e`.\n\n## Modes\n- Fit an image: JPG, PNG, WebP; output format and decimal KB limit; optional dimensions; aspect ratio retained. Transparent JPGs receive a white background.\n- Photos to PDF: combine, reorder, rotate and remove pages; preview rendered pages before download.\n- Fit a scanned PDF: returns an already-small original unchanged or creates an image-based PDF. Selectable text, links and form fields may be lost.\n\nAll compliance checks compare actual Blob bytes to `target KB × 1,000`. Oversized outputs are never labelled compliant. PDF.js worker code is bundled locally.\n\n## GitHub Pages\nEnable Settings → Pages → GitHub Actions. The included workflow builds with the `/PortalFit/` base path and deploys `dist`.\n\nNo backend, accounts, keys, analytics, telemetry or upload service are used.
+# PortalFit
+
+PortalFit is a browser-based toolkit for reducing image and scanned-PDF file sizes to a target limit, and combining photos into a PDF.
+
+**Privacy:** files are processed locally in your browser. PortalFit does not upload your documents or require an account, API key, or backend service.
+
+## Features
+
+### Fit an image
+- Open JPG, PNG, or WebP images.
+- Choose an output format and a target size in KB.
+- Optionally set maximum dimensions while preserving the aspect ratio.
+- Keep PNG transparency when exporting to PNG; transparent areas are filled white when exporting to JPG.
+- Check the final file's actual size before downloading.
+
+### Photos to PDF
+- Combine multiple images into one PDF.
+- Reorder, rotate, or remove images before creating the PDF.
+- Preview the pages before downloading.
+
+### Fit a scanned PDF
+- Keep the original PDF unchanged when it is already within the requested size limit.
+- Otherwise, create a smaller image-based PDF.
+- **Important:** image-based output may not retain selectable text, links, or form fields.
+
+## Run locally
+
+**Requirements:** Node.js 20 or newer and npm.
+
+```bash
+git clone https://github.com/Sudeep70/PortalFit.git
+cd PortalFit
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite.
+
+## Build and test
+
+```bash
+npm run build       # Type-check and create the production build
+npm test            # Run unit tests
+npx playwright install chromium
+npm run test:e2e    # Run Chromium browser tests
+npm run preview     # Preview the production build locally
+```
+
+## File-size accuracy
+
+Size limits use decimal kilobytes: **1 KB = 1,000 bytes**. PortalFit checks the generated file's actual byte count; an output that exceeds the requested limit is not reported as compliant.
+
+The PDF.js worker is bundled locally, so PDF processing does not depend on a remotely hosted worker.
+
+## Deploy with GitHub Pages
+
+The repository includes a GitHub Actions workflow that builds and deploys the site to GitHub Pages when changes are pushed to `main`. The build uses the `/PortalFit/` base path.
+
+In the repository, open **Settings → Pages** and select **GitHub Actions** as the build and deployment source.
+
+---
+
+No backend, account system, API keys, analytics, telemetry, or document-upload service are used.
