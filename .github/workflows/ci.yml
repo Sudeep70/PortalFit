@@ -17,7 +17,9 @@ jobs:
         with:
           node-version: 20
       - run: npm install
+      - run: npx playwright install --with-deps chromium
       - run: npm test
+      - run: npm run test:e2e
       - run: npm run build
       - name: Commit generated lockfile
         if: github.event_name == 'push'
