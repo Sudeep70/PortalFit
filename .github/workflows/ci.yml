@@ -16,6 +16,10 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      - name: Inspect dependency advisories
+        run: |
+          npm audit --json > /tmp/portalfit-audit.json || true
+          node -e "const a=require('/tmp/portalfit-audit.json'); for (const [name,v] of Object.entries(a.vulnerabilities||{})) console.log(JSON.stringify({name,severity:v.severity,range:v.range,via:v.via.map(x=>typeof x==='string'?x:{name:x.name,title:x.title,url:x.url,range:x.range}),fixAvailable:v.fixAvailable})); console.log('TOTAL',JSON.stringify(a.metadata?.vulnerabilities))"
       - run: npx playwright install --with-deps chromium
       - run: npm test
       - run: npm run test:e2e
