@@ -1,0 +1,38 @@
+name: PortalFit CI
+on:
+  push:
+    branches: ['feat/**']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Regenerate lockfile within declared dependency ranges
+        run: npm install --package-lock-only --ignore-scripts
+      - run: npm ci
+      - name: Enforce clean dependency audit
+        run: npm audit --audit-level=moderate
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - run: npm run test:e2e
+      - run: npm run build
+      - name: Commit regenerated lockfile to the feature branch
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "build: refresh audited npm lockfile"
+            git push origin HEAD:${{ github.event.pull_request.head.ref }}
+          fi

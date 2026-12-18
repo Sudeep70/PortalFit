@@ -1,0 +1,1 @@
+export const limitBytes=(kb:number)=>Math.floor(kb*1000);export const fits=(n:number,kb:number)=>n<=limitBytes(kb);export const sizeLabel=(n:number)=>n<1000?`${n} B`:`${(n/1000).toFixed(2)} KB`;
